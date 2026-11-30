@@ -46,6 +46,17 @@ angular.module('trikatuka2').service('Spotify', function ($http, $q) {
         });
     };
 
+    this.delete = function (url, user, params) {
+        return beforeRequest(user).then(function (usr) {
+            return $http({
+                url: url,
+                method: 'DELETE',
+                headers: buildHeaders(usr),
+                params: params
+            });
+        });
+    };
+
     function beforeRequest(user) {
         var deferred = $q.defer();
 
