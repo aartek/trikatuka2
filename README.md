@@ -34,6 +34,9 @@ openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout localhost.key -out l
 
 ## Changelog
 
+### 2.8 (2026/11/30)
+- Updated to the newest Spotify™ API.
+
 ### 2.7.1 (2026/03/06)
 - Fixed atuhentication
 
