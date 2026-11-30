@@ -13,21 +13,21 @@ angular.module('trikatuka2').service('PodcastService', function (Spotify, $q, Re
     this.transferAll = function(user, targetUser){
         var deferred = $q.defer();
 
-        var url = 'https://api.spotify.com/v1/me/shows';
+        var url = 'https://api.spotify.com/v1/me/library';
         function Page(items){
             this.items = items;
 
             this.transfer = function () {
-                return Spotify.put(url, targetUser, {}, {ids: this.items.join(',')});
+                return Spotify.put(url, targetUser, null, {uris: _.map(this.items, function (id) { return 'spotify:show:' + id; }).join(',')});
             }
         }
 
         getAll(user).then(function(podcasts){
-            var pages = Math.ceil(podcasts.length / 50);
+            var pages = Math.ceil(podcasts.length / 40);
 
             var toTransfer = [];
             for(var i=0; i<pages; i++) {
-                var data  = podcasts.slice(i * 50, (i * 50) + 50);
+                var data  = podcasts.slice(i * 40, (i * 40) + 40);
                 toTransfer.push(new Page(data));
             }
             return RequestHelper.doAction('transfer',toTransfer).then(function () {

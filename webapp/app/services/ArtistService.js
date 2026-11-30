@@ -16,13 +16,13 @@ angular.module('trikatuka2').service('ArtistService', function (Spotify, $q, Req
     this.transferAll = function (user, targetUser) {
         var deferred = $q.defer();
 
-        var url = 'https://api.spotify.com/v1/me/following?type=artist';
+        var url = 'https://api.spotify.com/v1/me/library';
 
         function Page(items) {
             this.items = items;
 
             this.transfer = function () {
-                return Spotify.put(url, targetUser, {ids: this.items});
+                return Spotify.put(url, targetUser, null, {uris: _.map(this.items, function (id) { return 'spotify:artist:' + id; }).join(',')});
             }
         }
 
@@ -30,11 +30,11 @@ angular.module('trikatuka2').service('ArtistService', function (Spotify, $q, Req
             artists = _.reduce(artists, function (arr, artist) {
                 return arr.concat(getIds(artist.items))
             }, [])
-            var pages = Math.ceil(artists.length / 50);
+            var pages = Math.ceil(artists.length / 40);
 
             var toTransfer = [];
             for (var i = 0; i < pages; i++) {
-                var data = artists.slice(i * 50, (i * 50) + 50);
+                var data = artists.slice(i * 40, (i * 40) + 40);
                 toTransfer.push(new Page(data));
             }
             return RequestHelper.doAction('transfer', toTransfer).then(function () {

@@ -13,12 +13,12 @@ angular.module('trikatuka2').service('TrackService', function (Spotify, $q, Requ
     this.transferAll = function(user, targetUser, keepOrder, notifier){
         var deferred = $q.defer();
 
-        var url = 'https://api.spotify.com/v1/me/tracks';
+        var url = 'https://api.spotify.com/v1/me/library';
         function Page(items){
             this.items = items;
 
             this.transfer = function (notifier) {
-                var req = Spotify.put(url, targetUser, {ids: this.items});
+                var req = Spotify.put(url, targetUser, null, {uris: _.map(this.items, function (id) { return 'spotify:track:' + id; }).join(',')});
                 if(keepOrder) {
                     req = req.then(()=>{
                         if(notifier){
@@ -39,7 +39,7 @@ angular.module('trikatuka2').service('TrackService', function (Spotify, $q, Requ
 
         getAll(user).then(function(tracks){
             tracks.reverse()
-            var size = keepOrder ? 1 : 50;
+            var size = keepOrder ? 1 : 40;
             var pages = Math.ceil(tracks.length / size);
 
             var toTransfer = [];
