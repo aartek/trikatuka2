@@ -14,7 +14,9 @@ How to: https://aknowakowski.blogspot.com/p/trikatuka2.html
 
 Project is based on `AngularJS 1.5`
 
-You need to create an app on https://developer.spotify.com/ and get `clientId`. You must also add `http://localhost:<PORT>/afterLogin` to the urls whitelist.
+You need to create an app on https://developer.spotify.com/ and get `clientId`. You must also add `https://127.0.0.1:<PORT>/afterLogin` to the app's Redirect URIs (Spotify no longer accepts `localhost` redirect URIs; use the loopback IP and open the app on the same address).
+
+Since February 2026 a Development Mode app only works if its owner has Spotify Premium, and every account you sign in with (both the old and the new one) must be added in the app's *User Management* settings.
 
 Spotify API requires HTTPS for authentication so for local development generate self signed cert and put it in `certs` dir. For `CN` provide `localhost`
 

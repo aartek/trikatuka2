@@ -13,7 +13,8 @@ angular.module('trikatuka2').factory('Playlist', function(Spotify ,$q, PlaylistS
         self.collaborative = playlist.collaborative;
         self.isPublic = playlist.public;
         self.owner = playlist.owner;
-        self.tracksCount = playlist.tracks.total;
+        var itemsInfo = playlist.items || playlist.tracks;
+        self.tracksCount = itemsInfo ? itemsInfo.total : 0;
         self.user = user;
     }
 
@@ -29,11 +30,8 @@ angular.module('trikatuka2').factory('Playlist', function(Spotify ,$q, PlaylistS
 
     Playlist.prototype.followCollaborative = function(targetUser){
         var self = this;
-        var data = {
-            public: this.isPublic
-        };
-        var url = sprintf('https://api.spotify.com/v1/users/%s/playlists/%s/followers', this.owner.id, this.id);
-        return Spotify.put(url, targetUser, data).then(function(){
+        var url = 'https://api.spotify.com/v1/me/library';
+        return Spotify.put(url, targetUser, null, {uris: 'spotify:playlist:' + this.id}).then(function(){
             return {
                 success: true,
                 playlist: self
@@ -70,12 +68,12 @@ angular.module('trikatuka2').factory('Playlist', function(Spotify ,$q, PlaylistS
     Playlist.prototype.loadTracks = function(){
         var self = this;
         function load(params) {
-            var url = sprintf('https://api.spotify.com/v1/users/%s/playlists/%s/tracks',self.user.getUserId(), self.id);
-            return Spotify.get(url, self.user, params);
+            var url = sprintf('https://api.spotify.com/v1/playlists/%s/items', self.id);
+            return Spotify.get(url, self.user, _.extend({additional_types: 'track,episode'}, params));
         }
 
         var total = this.tracksCount;
-        var itemsPerPage = 100;
+        var itemsPerPage = 50;
 
         var pages = Math.ceil(total / itemsPerPage);
         var promises = [];
@@ -87,7 +85,10 @@ angular.module('trikatuka2').factory('Playlist', function(Spotify ,$q, PlaylistS
         return $q.all(promises).then(function (results) {
             var tracks = [];
             _.each(results, function (result) {
-                tracks = tracks.concat(result.data.items);
+                tracks = tracks.concat(_.map(result.data.items, function (entry) {
+                    entry.track = entry.track || entry.item;
+                    return entry;
+                }));
             });
             return tracks;
         });

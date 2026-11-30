@@ -15,7 +15,7 @@ angular.module('trikatuka2').service('PlaylistService', function (Spotify, $q, R
             name: name,
             public: isPublic || false
         };
-        var url = sprintf('https://api.spotify.com/v1/users/%s/playlists', user.getUserId());
+        var url = 'https://api.spotify.com/v1/me/playlists';
         return Spotify.post(url, user, data);
     };
 
@@ -28,13 +28,17 @@ angular.module('trikatuka2').service('PlaylistService', function (Spotify, $q, R
             }
         }
 
-        var url = sprintf('https://api.spotify.com/v1/users/%s/playlists/%s/tracks', user.getUserId(), playlistId);
+        var url = sprintf('https://api.spotify.com/v1/playlists/%s/items', playlistId);
 
         var promises = [];
         for (var i = 0; i < pages; i++) {
             var data = {
                 uris: _.chain(tracks.slice(i * 100, (i * 100) + 100))
                     .filter(function (item) {
+                        if (item.is_local) {
+                            console.warn({ item: item, error: "Local file can't be added through the API, skipping it in playlist: " + playlistId });
+                            return false;
+                        }
                         if (!item.track || !item.track.uri) {
                             console.error({ item: item, error: "Something is wrong with this track so it couldn't be added to playlist: " + playlistId + ". Skipping this track." });
                         }
