@@ -1,0 +1,29 @@
+<div class="uk-width-1-1">
+    <div class="uk-alert uk-alert-danger">
+        Removes items from the <strong>NEW account</strong> (right side) only, so a transfer can replace its library.
+        The old account is never touched. Wipe first, then transfer.
+    </div>
+
+    <div ng-if="!mainVM.user2.authData" class="uk-text-muted">Sign in with the new account first.</div>
+    <div ng-if="sameAccount()" class="uk-alert uk-alert-warning">Both sides are signed in to the same account. Sign out on the right and sign in with the new account.</div>
+
+    <div ng-if="mainVM.user2.authData && !sameAccount()">
+        <p>Account to wipe: <strong>{{newAccountName()}}</strong></p>
+        <table class="uk-table uk-table-striped">
+            <tr>
+                <th></th>
+                <th>What</th>
+                <th>Found</th>
+            </tr>
+            <tr ng-repeat="c in categories">
+                <td><input type="checkbox" ng-model="selected[c.key]" ng-disabled="busy" ng-change="clearScan()"></td>
+                <td>{{c.label}}</td>
+                <td>{{count(c.key) === null ? '–' : count(c.key)}}</td>
+            </tr>
+        </table>
+        <button class="uk-button uk-button-primary" ng-click="scan()" ng-disabled="!ready()"><i class="uk-icon-search uk-margin-small-right"></i>Scan new account</button>
+        <button class="uk-button uk-button-danger" ng-click="wipe()" ng-disabled="!ready() || !scanned"><i class="uk-icon-trash uk-margin-small-right"></i>Wipe</button>
+        <i class="uk-icon-spinner uk-icon-spin" ng-show="busy"></i>
+        <p class="uk-margin-top" ng-show="status">{{status}}</p>
+    </div>
+</div>
